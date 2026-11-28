@@ -8,7 +8,7 @@ class Client {
 
     public function __construct(string $apiKey, string $baseUrl = 'https://parse-everything.com') {
         if (empty($apiKey)) {
-            throw new \InvalidArgumentException('API key is required. Get 1,000 free credits at https://parse-everything.com');
+            throw new \InvalidArgumentException('API key is required. Get 10,000 free credits at https://parse-everything.com');
         }
         $this->apiKey = trim($apiKey);
         $this->baseUrl = rtrim($baseUrl, '/');
