@@ -1,12 +1,14 @@
 # parse-everything/client
 
-Official PHP Client Library for [Parse Everything](https://parse-everything.com) — Anti-Bot Bypass & Web Extraction API.
+Official PHP SDK for [Parse Everything](https://parse-everything.com) & [Cloud Browser](https://browser.parse-everything.com) — Anti-Bot Scraping API and Remote Headless Chromium CDP Cluster.
 
-> 🛡️ **Zero Risk Policy:** Failed, blocked, or unreachable requests cost **0 credits**. You only pay for successful extractions (HTTP 200–399).
+- **Fast TLS Core (`render_js => false`)**: `10 credits` per HTTP 200–399 extraction.
+- **Full Chromium Render (`render_js => true`) / Cloud Browser CDP & `/v1/page/scrape`**: `50 credits` per successful extraction or CDP session attach.
+- **Zero-Risk Policy**: Failed, blocked, or unreachable requests cost **0 credits**.
 
 ---
 
-## 📦 Installation
+## Installation
 
 ```bash
 composer require parse-everything/client
@@ -14,9 +16,10 @@ composer require parse-everything/client
 
 ---
 
-## ⚡ Usage
+## Usage Examples
 
-### 1. Standard GET Extraction
+### 1. Single URL Scraping (`/api/v1/extract`)
+
 ```php
 use ParseEverything\Client;
 
@@ -25,19 +28,36 @@ $client = new Client('pe_live_YOUR_API_KEY');
 $result = $client->scrape([
     'target_url' => 'https://parse-everything.com/demo/cloudflare',
     'country_code' => 'US',
-    'render_js' => true
+    'render_js' => true,
+    'extract_text' => true,
+    'selectors' => ['title' => 'h1', 'price' => '.price'],
 ]);
 
-echo "HTTP Status: " . $result['data']['http_status'] . "\n";
-echo "Page Title: " . $result['data']['page_title'] . "\n";
+echo "HTTP Status: " . $result['data']['http_status'] . PHP_EOL;
+echo "Clean Text: " . ($result['data']['cleaned_text'] ?? '') . PHP_EOL;
 ```
 
-### 2. POST / PUT Request Forwarding (APIs & Search Forms)
+### 2. Cloud Browser & Batch Jobs
+
 ```php
-$postResult = $client->post('https://example.com/api/search', [
-    'category' => 'laptops',
-    'in_stock' => true
+// One-shot headless browser render (/v1/page/scrape)
+$page = $client->scrapePage([
+    'url' => 'https://example.com',
+    'waitForSelector' => 'h1',
+    'extractText' => true,
 ]);
 
-echo "Status: " . $postResult['data']['http_status'] . "\n";
+// Async batch + polling
+$batch = $client->batch(['https://example.com/1', 'https://example.com/2']);
+$status = $client->getBatch($batch['batch_id']);
+```
+
+### 3. Webhook Signature Verification (`X-Parse-Signature`)
+
+```php
+$isValid = Client::verifyWebhookSignature(
+    file_get_contents('php://input'),
+    $_SERVER['HTTP_X_PARSE_SIGNATURE'] ?? '',
+    'whsec_your_secret'
+);
 ```

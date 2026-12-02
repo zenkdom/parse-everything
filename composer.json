@@ -1,12 +1,14 @@
 {
     "name": "parse-everything/client",
-    "version": "1.1.4",
-    "description": "Official PHP SDK for Parse Everything — Bypass Cloudflare Turnstile, Akamai & DataDome with TLS JA3/JA4 impersonation, GET/POST forwarding & 0-credit failure guarantee.",
+    "version": "2.0.0",
+    "description": "Official PHP SDK for Parse Everything — Anti-Bot Scraping API & Cloud Browser CDP Cluster (browser.parse-everything.com) with 0-credit failure guarantee.",
     "type": "library",
     "keywords": [
         "cloudflare-bypass",
         "turnstile-solver",
         "web-scraping",
+        "cloud-browser",
+        "playwright-cdp",
         "anti-bot",
         "datadome",
         "akamai",
