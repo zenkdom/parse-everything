@@ -1,9 +1,9 @@
 # parse-everything/client
 
-Official PHP SDK for [Parse Everything](https://parse-everything.com) & [Cloud Browser](https://browser.parse-everything.com) — Anti-Bot Scraping API and Remote Headless Chromium CDP Cluster.
+Official PHP SDK for [Parse Everything](https://parse-everything.com) & [Cloud Browser](https://browser.parse-everything.com) — Anti-Bot Scraping API, Web Screenshot API, and Remote Headless Chromium CDP Cluster.
 
 - **Fast TLS Core (`render_js => false`)**: `10 credits` per HTTP 200–399 extraction.
-- **Full Chromium Render (`render_js => true`) / Cloud Browser CDP & `/v1/page/scrape`**: `50 credits` per successful extraction or CDP session attach.
+- **Full Chromium Render (`render_js => true`) / Web Screenshot API / Cloud Browser CDP**: `50 credits` per successful extraction or screenshot.
 - **Zero-Risk Policy**: Failed, blocked, or unreachable requests cost **0 credits**.
 
 ---
@@ -52,7 +52,29 @@ $batch = $client->batch(['https://example.com/1', 'https://example.com/2']);
 $status = $client->getBatch($batch['batch_id']);
 ```
 
-### 3. Webhook Signature Verification (`X-Parse-Signature`)
+### 3. Web Screenshot API (`/api/v1/screenshot` & `/v1/page/screenshot`)
+
+```php
+// JSON metadata + base64 screenshot
+$shot = $client->screenshot([
+    'target_url' => 'https://example.com',
+    'format' => 'webp',
+    'full_page' => true,
+    'dark_mode' => true,
+    'block_ads' => true,
+]);
+echo "Captured {$shot['width']}x{$shot['height']} ({$shot['size_bytes']} bytes)\n";
+
+// Binary PNG bytes via Cloud Browser
+$pngBytes = $client->screenshotPage([
+    'url' => 'https://example.com',
+    'format' => 'png',
+    'responseType' => 'binary',
+]);
+file_put_contents('hero.png', $pngBytes);
+```
+
+### 4. Webhook Signature Verification (`X-Parse-Signature`)
 
 ```php
 $isValid = Client::verifyWebhookSignature(

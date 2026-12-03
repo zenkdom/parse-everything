@@ -1,12 +1,14 @@
 {
     "name": "parse-everything/client",
-    "version": "2.0.0",
-    "description": "Official PHP SDK for Parse Everything — Anti-Bot Scraping API & Cloud Browser CDP Cluster (browser.parse-everything.com) with 0-credit failure guarantee.",
+    "version": "2.1.0",
+    "description": "Official PHP SDK for Parse Everything — Anti-Bot Scraping API, Web Screenshot API & Cloud Browser CDP Cluster (browser.parse-everything.com) with 0-credit failure guarantee.",
     "type": "library",
     "keywords": [
         "cloudflare-bypass",
         "turnstile-solver",
         "web-scraping",
+        "web-screenshot-api",
+        "website-screenshot",
         "cloud-browser",
         "playwright-cdp",
         "anti-bot",

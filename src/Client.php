@@ -4,7 +4,7 @@ namespace ParseEverything;
 
 class Client
 {
-    private const USER_AGENT = 'ParseEverything-PhpSDK/2.0.0';
+    private const USER_AGENT = 'ParseEverything-PhpSDK/2.1.0';
 
     private string $apiKey;
     private string $baseUrl;
@@ -23,11 +23,14 @@ class Client
         $this->browserUrl = rtrim($browserUrl, '/');
     }
 
-    private function request(string $url, string $method = 'GET', ?array $payload = null, int $timeout = 45, string $errPrefix = 'API Error'): array
+    /**
+     * @return array|string Returns decoded associative array or raw binary string when $expectBinary is true.
+     */
+    private function request(string $url, string $method = 'GET', ?array $payload = null, int $timeout = 45, string $errPrefix = 'API Error', bool $expectBinary = false)
     {
         $ch = curl_init($url);
         $headers = [
-            'Accept: application/json',
+            'Accept: ' . ($expectBinary ? '*/*' : 'application/json'),
             'Authorization: Bearer ' . $this->apiKey,
             'User-Agent: ' . self::USER_AGENT,
         ];
@@ -51,6 +54,10 @@ class Client
 
         if ($error) {
             throw new \RuntimeException('cURL Error: ' . $error);
+        }
+
+        if ($expectBinary && $httpCode < 400) {
+            return (string)$response;
         }
 
         $json = $response ? json_decode($response, true) : [];
@@ -201,6 +208,70 @@ class Client
         }
         $payload = array_merge(['timeout' => 30000, 'extractText' => true], $options);
         return $this->request($this->browserUrl . '/v1/page/scrape', 'POST', $payload, 65, 'Browser Scrape Error');
+    }
+
+    /**
+     * Capture a full-page, viewport, or CSS element screenshot via /api/v1/screenshot.
+     *
+     * @return array|string JSON metadata + base64 payload, or raw binary image string when response_type='binary'.
+     */
+    public function screenshot(array $params)
+    {
+        $targetUrl = trim((string)($params['target_url'] ?? $params['url'] ?? ''));
+        if ($targetUrl === '') {
+            throw new \InvalidArgumentException('target_url (or url) is required for screenshot()');
+        }
+        $responseType = strtolower((string)($params['response_type'] ?? $params['responseType'] ?? 'json'));
+        $payload = array_merge([
+            'format' => 'png',
+            'full_page' => false,
+            'width' => 1280,
+            'height' => 800,
+        ], $params);
+        $payload['target_url'] = $targetUrl;
+        $payload['response_type'] = $responseType;
+        $timeout = max(40, (int)($payload['timeout'] ?? 30) + 20);
+
+        return $this->request(
+            $this->baseUrl . '/api/v1/screenshot',
+            'POST',
+            $payload,
+            $timeout,
+            'Screenshot Error',
+            $responseType === 'binary'
+        );
+    }
+
+    /**
+     * Capture a Chromium screenshot directly on browser.parse-everything.com (/v1/page/screenshot).
+     *
+     * @return array|string JSON metadata + base64 payload, or raw binary image string when responseType='binary'.
+     */
+    public function screenshotPage(array $options)
+    {
+        $targetUrl = trim((string)($options['url'] ?? $options['target_url'] ?? ''));
+        if ($targetUrl === '') {
+            throw new \InvalidArgumentException('options["url"] is required for screenshotPage()');
+        }
+        $responseType = strtolower((string)($options['responseType'] ?? $options['response_type'] ?? 'json'));
+        $payload = array_merge([
+            'format' => 'png',
+            'full_page' => false,
+            'width' => 1280,
+            'height' => 800,
+            'timeout' => 30000,
+        ], $options);
+        $payload['url'] = $targetUrl;
+        $payload['response_type'] = $responseType;
+
+        return $this->request(
+            $this->browserUrl . '/v1/page/screenshot',
+            'POST',
+            $payload,
+            65,
+            'Browser Screenshot Error',
+            $responseType === 'binary'
+        );
     }
 
     // ------------------------------------------------------------------
