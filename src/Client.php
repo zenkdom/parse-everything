@@ -4,7 +4,7 @@ namespace ParseEverything;
 
 class Client
 {
-    private const USER_AGENT = 'ParseEverything-PhpSDK/2.1.0';
+    private const USER_AGENT = 'ParseEverything-PhpSDK/2.1.1';
 
     private string $apiKey;
     private string $baseUrl;

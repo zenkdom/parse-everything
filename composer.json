@@ -1,6 +1,6 @@
 {
     "name": "parse-everything/client",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "description": "Official PHP SDK for Parse Everything — Anti-Bot Scraping API, Web Screenshot API & Cloud Browser CDP Cluster (browser.parse-everything.com) with 0-credit failure guarantee.",
     "type": "library",
     "keywords": [

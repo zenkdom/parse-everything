@@ -1,6 +1,6 @@
 # parse-everything/client
 
-[![Packagist version](https://img.shields.io/badge/packagist-v2.1.0-orange.svg)](https://packagist.org/packages/parse-everything/client)
+[![Packagist version](https://img.shields.io/badge/packagist-v2.1.1-orange.svg)](https://packagist.org/packages/parse-everything/client)
 [![Free Credits](https://img.shields.io/badge/Free%20Tier-10%2C000%20Credits-green.svg)](https://parse-everything.com)
 [![Cloud Browser](https://img.shields.io/badge/Cloud%20Browser-Playwright%20CDP-blueviolet.svg)](https://browser.parse-everything.com)
 
